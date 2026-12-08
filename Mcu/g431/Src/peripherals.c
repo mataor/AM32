@@ -130,24 +130,31 @@ void SystemClock_Config(void)
 void MX_COMP1_Init(void)
 {
     LL_COMP_InitTypeDef COMP_InitStruct = { 0 };
-
     LL_GPIO_InitTypeDef GPIO_InitStruct = { 0 };
 
     LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
-    GPIO_InitStruct.Pin = LL_GPIO_PIN_1;
+
+    // Переводим PA0 (Фаза A) и PA1 (Фаза B) в аналоговый режим
+    GPIO_InitStruct.Pin = LL_GPIO_PIN_0 | LL_GPIO_PIN_1;
     GPIO_InitStruct.Mode = LL_GPIO_MODE_ANALOG;
     GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
     LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+#ifdef USE_INTERNAL_VREF_COMP
+    COMP_InitStruct.InputPlus = LL_COMP_INPUT_PLUS_1_2VREFINT;
+    COMP_InitStruct.InputMinus = LL_COMP_INPUT_MINUS_IO2; // PA0
+#else
     GPIO_InitStruct.Pin = LL_GPIO_PIN_4;
-    GPIO_InitStruct.Mode = LL_GPIO_MODE_ANALOG;
-    GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
     LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
     COMP_InitStruct.InputPlus = LL_COMP_INPUT_PLUS_IO1;
     COMP_InitStruct.InputMinus = LL_COMP_INPUT_MINUS_IO1;
+#endif
+
     COMP_InitStruct.InputHysteresis = LL_COMP_HYSTERESIS_NONE;
     COMP_InitStruct.OutputPolarity = LL_COMP_OUTPUTPOL_NONINVERTED;
     COMP_InitStruct.OutputBlankingSource = LL_COMP_BLANKINGSRC_NONE;
     LL_COMP_Init(COMP1, &COMP_InitStruct);
+
     __IO uint32_t wait_loop_index = 0;
     wait_loop_index = (LL_COMP_DELAY_VOLTAGE_SCALER_STAB_US * (SystemCoreClock / (1000000 * 2)));
     while (wait_loop_index != 0) {
@@ -160,25 +167,34 @@ void MX_COMP1_Init(void)
 void MX_COMP2_Init(void)
 {
     LL_COMP_InitTypeDef COMP_InitStruct = { 0 };
-
     LL_GPIO_InitTypeDef GPIO_InitStruct = { 0 };
 
     LL_AHB2_GRP1_EnableClock(LL_AHB2_GRP1_PERIPH_GPIOA);
-    GPIO_InitStruct.Pin = LL_GPIO_PIN_3;
+
+#ifdef USE_INTERNAL_VREF_COMP
+    // Переводим PA2 (Фаза C) в аналоговый режим
+    GPIO_InitStruct.Pin = LL_GPIO_PIN_2;
     GPIO_InitStruct.Mode = LL_GPIO_MODE_ANALOG;
     GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
     LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-    GPIO_InitStruct.Pin = LL_GPIO_PIN_5;
+    COMP_InitStruct.InputPlus = LL_COMP_INPUT_PLUS_1_2VREFINT;
+    COMP_InitStruct.InputMinus = LL_COMP_INPUT_MINUS_IO2; // PA2
+#else
+    GPIO_InitStruct.Pin = LL_GPIO_PIN_3 | LL_GPIO_PIN_5;
     GPIO_InitStruct.Mode = LL_GPIO_MODE_ANALOG;
     GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
     LL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
     COMP_InitStruct.InputPlus = LL_COMP_INPUT_PLUS_IO2;
     COMP_InitStruct.InputMinus = LL_COMP_INPUT_MINUS_IO1;
+#endif
+
     COMP_InitStruct.InputHysteresis = LL_COMP_HYSTERESIS_NONE;
     COMP_InitStruct.OutputPolarity = LL_COMP_OUTPUTPOL_NONINVERTED;
     COMP_InitStruct.OutputBlankingSource = LL_COMP_BLANKINGSRC_NONE;
     LL_COMP_Init(COMP2, &COMP_InitStruct);
+
     __IO uint32_t wait_loop_index = 0;
     wait_loop_index = (LL_COMP_DELAY_VOLTAGE_SCALER_STAB_US * (SystemCoreClock / (1000000 * 2)));
     while (wait_loop_index != 0) {
@@ -189,6 +205,7 @@ void MX_COMP2_Init(void)
     NVIC_SetPriority(COMP1_2_3_IRQn, 0);
     NVIC_EnableIRQ(COMP1_2_3_IRQn);
 }
+
 
 /**
  * @brief IWDG Initialization Function
