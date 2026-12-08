@@ -55,29 +55,29 @@ void enableCompInterrupts() { EXTI->IMR1 |= current_EXTI_LINE; }
 
 void changeCompInput()
 {
-    if (step == 1 || step == 4) { // c floating
-
+    if (step == 1 || step == 4) { // c floating (PA2 -> COMP2_INM)
         current_EXTI_LINE = PHASE_C_EXTI_LINE;
         active_COMP = PHASE_C_COMP_NUMBER;
-
+        LL_COMP_SetOutputPolarity(active_COMP, LL_COMP_OUTPUTPOL_NONINVERTED);
         LL_COMP_ConfigInputs(active_COMP, PHASE_C_COMP, PHASE_C_INPUT_PLUS);
     }
 
-    if (step == 2 || step == 5) { // a floating
-
+    if (step == 2 || step == 5) { // a floating (PA0 -> COMP1_INM)
         current_EXTI_LINE = PHASE_A_EXTI_LINE;
         active_COMP = PHASE_A_COMP_NUMBER;
-
+        LL_COMP_SetOutputPolarity(active_COMP, LL_COMP_OUTPUTPOL_NONINVERTED);
         LL_COMP_ConfigInputs(active_COMP, PHASE_A_COMP, PHASE_A_INPUT_PLUS);
     }
 
-    if (step == 3 || step == 6) { // b floating
-
+    if (step == 3 || step == 6) { // b floating (PA1 -> COMP1_INP)
         current_EXTI_LINE = PHASE_B_EXTI_LINE;
         active_COMP = PHASE_B_COMP_NUMBER;
-
+#ifdef USE_INTERNAL_VREF_COMP
+        LL_COMP_SetOutputPolarity(active_COMP, LL_COMP_OUTPUTPOL_INVERTED);
+#endif
         LL_COMP_ConfigInputs(active_COMP, PHASE_B_COMP, PHASE_B_INPUT_PLUS);
     }
+
     if (rising) {
         LL_EXTI_DisableRisingTrig_0_31(LL_EXTI_LINE_22);
         LL_EXTI_DisableRisingTrig_0_31(LL_EXTI_LINE_21);
@@ -88,6 +88,7 @@ void changeCompInput()
         LL_EXTI_DisableFallingTrig_0_31(LL_EXTI_LINE_22);
     }
 }
+
 
 // void changeCompInput() {
 //	if (step == 1 || step == 4) {   // c floating
